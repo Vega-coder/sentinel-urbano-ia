@@ -7,7 +7,7 @@
     "tab": "c4",
     "comment": "Plataforma integral para alcaldías y gobernaciones: detecta riesgos con IA, verifica con humanos y coordina emergencias.",
     "startSec": 3.5,
-    "endSec": 35.06
+    "endSec": 39.5
   },
   {
     "id": "ch2",
@@ -16,8 +16,8 @@
     "short": "Centro C4 y Alerta IA",
     "tab": "c4",
     "comment": "La confianza del modelo IA (%) se separa del nivel de riesgo operativo (Verde, Amarillo, Naranja, Rojo).",
-    "startSec": 35.06,
-    "endSec": 57.54
+    "startSec": 39.5,
+    "endSec": 65.47
   },
   {
     "id": "ch3",
@@ -26,8 +26,8 @@
     "short": "Mapa y Rutas",
     "tab": "c4",
     "comment": "Módulo 04: Trazado automático desde la estación más cercana y desvío instantáneo ante vías bloqueadas.",
-    "startSec": 57.54,
-    "endSec": 82.4
+    "startSec": 65.47,
+    "endSec": 93.94
   },
   {
     "id": "ch4",
@@ -36,8 +36,8 @@
     "short": "Verificación y Despacho",
     "tab": "c4",
     "comment": "Principio ético: la IA asiste y alerta, pero toda decisión y despacho pasa por supervisión humana.",
-    "startSec": 82.4,
-    "endSec": 100.92
+    "startSec": 93.94,
+    "endSec": 115.14
   },
   {
     "id": "ch5",
@@ -46,8 +46,8 @@
     "short": "Cámaras e IA",
     "tab": "cameras",
     "comment": "Módulo 01 y 02: Solo analiza eventos observables; incluye máscara de anonimización y carga de video local.",
-    "startSec": 100.92,
-    "endSec": 122.8
+    "startSec": 115.14,
+    "endSec": 139.84
   },
   {
     "id": "ch6",
@@ -56,8 +56,8 @@
     "short": "Alertas y App Móvil",
     "tab": "mobile",
     "comment": "Módulo 05, 06 y 10: Sincronización inmediata entre Sala C4, Webhooks institucionales y unidades en campo.",
-    "startSec": 122.8,
-    "endSec": 144.78
+    "startSec": 139.84,
+    "endSec": 165.24
   },
   {
     "id": "ch7",
@@ -66,8 +66,8 @@
     "short": "Estadísticas y Copiloto",
     "tab": "assistant",
     "comment": "Módulo 09 y 11: Analítica para prevención situacional y copiloto en lenguaje natural sin autonomía coercitiva.",
-    "startSec": 144.78,
-    "endSec": 163.76
+    "startSec": 165.24,
+    "endSec": 186.51
   },
   {
     "id": "ch8",
@@ -76,7 +76,7 @@
     "short": "Seguridad y Cierre",
     "tab": "admin",
     "comment": "Módulo 12: Cifrado TLS 1.3 y AES-256, aislamiento multigobierno y bitácora inmutable de auditoría.",
-    "startSec": 163.76,
-    "endSec": 184.71
+    "startSec": 186.51,
+    "endSec": 210.28
   }
 ]
