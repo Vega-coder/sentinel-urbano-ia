@@ -572,28 +572,35 @@ export function App() {
       source: 'App Móvil Institucional',
       aiConfidence: 100,
       riskLevel: meta.defaultRisk,
-      verificationStatus: 'confirmado',
-      lifecycleStage: 'en_atencion',
+      verificationStatus: 'pendiente',
+      lifecycleStage: 'alerta_generada',
       assignedAgency: agency,
-      assignedUnit: 'UNIDAD-CAMPO-01',
+      assignedUnit: null,
       description,
       evidenceBoxes: [],
       actuaciones: [
         {
           id: `act-${Date.now()}`,
           timestamp: t,
-          author: `Funcionario ${ag?.shortName} (App Móvil)`,
+          author: `Reporte Móvil (${ag?.shortName})`,
           agency: ag?.shortName,
           note: description,
-          stage: 'en_atencion',
+          stage: 'alerta_generada',
           photoAttached: true,
         },
       ],
     };
     setIncidents((prev) => [newInc, ...prev]);
     setSelectedIncidentId(newId);
-    addAudit('REPORTE_DESDE_APP_MOVIL', newId, `Reportado por ${ag?.shortName} en ${address}`, 'Unidad Móvil', 'Unidad Móvil');
-    showToast(`Nuevo reporte móvil ${newId} recibido en C4`, 'success');
+    pushNotification(
+      newId,
+      'App Móvil',
+      'Sala C4 — Cola de Verificación',
+      `Reporte móvil recibido: ${meta.label} en ${address}`,
+      { source: 'mobile_app', category, address }
+    );
+    addAudit('REPORTE_DESDE_APP_MOVIL', newId, `Reportado desde App Móvil (${ag?.shortName}) en ${address}.`, 'Unidad Móvil', 'Unidad Móvil');
+    showToast(`Nuevo reporte móvil ${newId} recibido en C4`, 'danger');
   };
 
   const handleResetDemo = () => {

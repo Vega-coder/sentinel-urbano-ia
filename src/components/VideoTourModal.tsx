@@ -40,8 +40,42 @@ function formatTime(sec: number): string {
   return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
 }
 
+const MOBILE_DEMO_CHAPTERS: ChapterItem[] = [
+  {
+    id: 'mob1',
+    num: 1,
+    title: 'Reporte de Hurto desde la App Móvil',
+    short: '1. Enviar Reporte',
+    tab: 'mobile',
+    comment: 'Usuario en campo selecciona Hurto/Robo, adjunta evidencia fotográfica cifrada con GPS ±4m y envía la alerta.',
+    startSec: 3,
+    endSec: 24.3,
+  },
+  {
+    id: 'mob2',
+    num: 2,
+    title: 'Recepción, Verificación y Despacho en C4',
+    short: '2. Despacho en C4',
+    tab: 'c4',
+    comment: 'El reporte llega al instante al Centro C4 para verificación visual, prioridad Naranja y despacho policial.',
+    startSec: 24.3,
+    endSec: 40.2,
+  },
+  {
+    id: 'mob3',
+    num: 3,
+    title: 'Atención en Sitio y Cierre Sincronizado',
+    short: '3. Cierre en Campo',
+    tab: 'mobile',
+    comment: 'La unidad confirma recepción, actualiza estado en sitio, envía novedad y cierra la actuación con auditoría.',
+    startSec: 40.2,
+    endSec: 55.5,
+  },
+];
+
 export const VideoTourModal: React.FC<VideoTourModalProps> = ({ onClose, onJumpToTab }) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [selectedVideo, setSelectedVideo] = useState<'full' | 'mobile_theft'>('full');
   const [chapters, setChapters] = useState<ChapterItem[]>([]);
   const [currentTime, setCurrentTime] = useState(0);
   const [comments, setComments] = useState<VideoComment[]>(() => {
@@ -97,8 +131,16 @@ export const VideoTourModal: React.FC<VideoTourModalProps> = ({ onClose, onJumpT
     }
   }, [comments]);
 
+  const activeChaptersList = selectedVideo === 'full' ? chapters : MOBILE_DEMO_CHAPTERS;
+  const videoSrc =
+    selectedVideo === 'full'
+      ? '/video/sentinel-urbano-demo.mp4'
+      : '/video/demo-reporte-app-hurto.mp4';
+
   const activeChapter =
-    chapters.find((c) => currentTime >= c.startSec && currentTime < c.endSec) || chapters[0] || null;
+    activeChaptersList.find((c) => currentTime >= c.startSec && currentTime < c.endSec) ||
+    activeChaptersList[0] ||
+    null;
 
   const seekTo = (sec: number) => {
     if (!videoRef.current) return;
@@ -138,8 +180,8 @@ export const VideoTourModal: React.FC<VideoTourModalProps> = ({ onClose, onJumpT
 
           <div className="flex items-center gap-2">
             <a
-              href="/video/sentinel-urbano-demo.mp4"
-              download="sentinel-urbano-demo.mp4"
+              href={videoSrc}
+              download={selectedVideo === 'full' ? 'sentinel-urbano-demo.mp4' : 'demo-reporte-app-hurto.mp4'}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700"
             >
               <Download className="w-3.5 h-3.5 text-cyan-400" /> Descargar MP4
@@ -157,10 +199,41 @@ export const VideoTourModal: React.FC<VideoTourModalProps> = ({ onClose, onJumpT
         <div className="grid grid-cols-1 lg:grid-cols-12 overflow-y-auto flex-1">
           {/* Left Video & Active Chapter Callout */}
           <div className="lg:col-span-8 p-4 space-y-3 border-b lg:border-b-0 lg:border-r border-slate-800">
+            {/* Video Switcher */}
+            <div className="flex flex-wrap gap-2">
+              <button
+                onClick={() => {
+                  setSelectedVideo('full');
+                  setCurrentTime(0);
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer transition ${
+                  selectedVideo === 'full'
+                    ? 'bg-cyan-500 text-slate-950 border-cyan-400 font-semibold'
+                    : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-600'
+                }`}
+              >
+                Tour General Plataforma (3:34)
+              </button>
+              <button
+                onClick={() => {
+                  setSelectedVideo('mobile_theft');
+                  setCurrentTime(0);
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer transition ${
+                  selectedVideo === 'mobile_theft'
+                    ? 'bg-cyan-500 text-slate-950 border-cyan-400 font-semibold'
+                    : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-600'
+                }`}
+              >
+                Caso Práctico: Reporte de Hurto en App Móvil (0:58)
+              </button>
+            </div>
+
             <div className="rounded-xl overflow-hidden bg-black border border-slate-800">
               <video
+                key={videoSrc}
                 ref={videoRef}
-                src="/video/sentinel-urbano-demo.mp4"
+                src={videoSrc}
                 controls
                 onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
                 className="w-full aspect-video"
@@ -197,7 +270,7 @@ export const VideoTourModal: React.FC<VideoTourModalProps> = ({ onClose, onJumpT
                 Capítulos Interactivos (clic para saltar)
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {chapters.map((ch) => {
+                {activeChaptersList.map((ch) => {
                   const isActive = activeChapter?.id === ch.id;
                   return (
                     <button

@@ -36,9 +36,24 @@ export const MobileAppSimulator: React.FC<MobileAppSimulatorProps> = ({
   const [photoFlag, setPhotoFlag] = useState(true);
 
   // Manual field report form
-  const [repCategory, setRepCategory] = useState<EventCategory>('obstruccion_via');
-  const [repAddress, setRepAddress] = useState('Carrera 7ª con Calle 19 — Esquina Sur');
-  const [repDesc, setRepDesc] = useState('Vehículo varado obstruyendo carril derecho. Se requiere apoyo vial.');
+  const [repCategory, setRepCategory] = useState<EventCategory>('hurto_presunto');
+  const [repAddress, setRepAddress] = useState('Av. Jiménez con Carrera 7ª — Acceso Peatonal');
+  const [repDesc, setRepDesc] = useState(
+    'Reporte en campo: presunto hurto a ciudadano en vía pública. Evidencia visual adjunta para verificación C4.'
+  );
+  const [repPhotoCaptured, setRepPhotoCaptured] = useState(false);
+  const [repCustomPhoto, setRepCustomPhoto] = useState<string | null>(null);
+  const [sentBanner, setSentBanner] = useState<string | null>(null);
+
+  const applyPreset = (
+    cat: EventCategory,
+    addr: string,
+    desc: string
+  ) => {
+    setRepCategory(cat);
+    setRepAddress(addr);
+    setRepDesc(desc);
+  };
 
   const agencyObj = AGENCIES.find((a) => a.id === activeAgency) || AGENCIES[0];
 
@@ -57,6 +72,8 @@ export const MobileAppSimulator: React.FC<MobileAppSimulatorProps> = ({
     e.preventDefault();
     if (!repAddress.trim() || !repDesc.trim()) return;
     onCreateMobileReport(repCategory, repAddress.trim(), repDesc.trim(), activeAgency);
+    setSentBanner(`Reporte de "${CATEGORY_META[repCategory].label}" enviado en tiempo real al Centro C4.`);
+    setTimeout(() => setSentBanner(null), 5000);
     setTab('asignados');
   };
 
@@ -157,6 +174,11 @@ export const MobileAppSimulator: React.FC<MobileAppSimulatorProps> = ({
           <div className="p-3.5 space-y-3 h-[500px] overflow-y-auto bg-slate-950">
             {tab === 'asignados' ? (
               <>
+                {sentBanner && (
+                  <div className="bg-emerald-500/20 border border-emerald-500/50 text-emerald-200 rounded-lg px-2.5 py-2 text-[11px] font-medium">
+                    ✅ {sentBanner}
+                  </div>
+                )}
                 {/* Horizontal incident pills */}
                 <div className="flex gap-1.5 overflow-x-auto pb-1">
                   {visibleIncidents.map((inc) => {
@@ -296,14 +318,61 @@ export const MobileAppSimulator: React.FC<MobileAppSimulatorProps> = ({
                 )}
               </>
             ) : (
-              <form onSubmit={handleFieldSubmit} className="space-y-3 text-xs">
-                <div className="font-semibold text-white">Reportar Incidente Manual al C4</div>
+              <form onSubmit={handleFieldSubmit} className="space-y-2.5 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-white">Reportar Evento al C4</span>
+                  <span className="text-[10px] font-mono text-emerald-400">GPS ±4m OK</span>
+                </div>
+
+                {/* Quick Presets */}
+                <div className="flex flex-wrap gap-1">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      applyPreset(
+                        'hurto_presunto',
+                        'Av. Jiménez con Carrera 7ª — Acceso Peatonal',
+                        'Presunto hurto de pertenencias en vía pública. Ciudadano solicita apoyo y verificación por cámaras cercanas.'
+                      )
+                    }
+                    className="px-2 py-1 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-200 text-[10px] font-medium cursor-pointer"
+                  >
+                    Hurto / Robo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      applyPreset(
+                        'rina',
+                        'Parque Santander — Costado Norte',
+                        'Riña en vía pública entre dos personas. Se requiere presencia policial preventiva.'
+                      )
+                    }
+                    className="px-2 py-1 rounded bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/40 text-orange-200 text-[10px] font-medium cursor-pointer"
+                  >
+                    Riña / Agresión
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      applyPreset(
+                        'obstruccion_via',
+                        'Carrera 7ª con Calle 19 — Esquina Sur',
+                        'Vehículo varado obstruyendo carril derecho. Se requiere apoyo vial.'
+                      )
+                    }
+                    className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[10px] font-medium cursor-pointer"
+                  >
+                    Obstrucción
+                  </button>
+                </div>
+
                 <div>
-                  <label className="block text-[11px] text-slate-400 mb-1">Tipología</label>
+                  <label className="block text-[11px] text-slate-400 mb-1">Tipología del incidente</label>
                   <select
                     value={repCategory}
                     onChange={(e) => setRepCategory(e.target.value as EventCategory)}
-                    className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white"
+                    className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"
                   >
                     {Object.entries(CATEGORY_META).map(([k, v]) => (
                       <option key={k} value={k}>
@@ -317,22 +386,63 @@ export const MobileAppSimulator: React.FC<MobileAppSimulatorProps> = ({
                   <input
                     value={repAddress}
                     onChange={(e) => setRepAddress(e.target.value)}
-                    className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white"
+                    className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-slate-400 mb-1">Descripción operativa</label>
+                  <label className="block text-[11px] text-slate-400 mb-1">Informe / Descripción</label>
                   <textarea
-                    rows={3}
+                    rows={2}
                     value={repDesc}
                     onChange={(e) => setRepDesc(e.target.value)}
-                    className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white"
+                    className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"
                   />
                 </div>
+
+                {/* Photo evidence capture */}
+                <div className="bg-slate-900 border border-slate-800 rounded-lg p-2 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setRepPhotoCaptured(true)}
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-200 text-[11px] font-medium cursor-pointer"
+                    >
+                      <Camera className="w-3.5 h-3.5" />
+                      {repPhotoCaptured ? 'Foto Capturada ✓' : 'Capturar Evidencia'}
+                    </button>
+                    <label className="text-[10px] text-slate-400 hover:text-cyan-300 cursor-pointer underline">
+                      Subir imagen
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) {
+                            setRepCustomPhoto(URL.createObjectURL(f));
+                            setRepPhotoCaptured(true);
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
+                  {repPhotoCaptured && (
+                    <div className="rounded border border-emerald-500/30 bg-slate-950 p-1.5 text-[10px] text-emerald-300 flex items-center justify-between">
+                      {repCustomPhoto ? (
+                        <img src={repCustomPhoto} alt="Evidencia" className="h-12 w-20 object-cover rounded" />
+                      ) : (
+                        <span>📷 EVD_CAMPO_SHA256.jpg (Geotag 4.6025, -74.0728)</span>
+                      )}
+                      <span className="text-emerald-400 font-mono">CIFRADA</span>
+                    </div>
+                  )}
+                </div>
+
                 <button
                   type="submit"
-                  className="w-full py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs cursor-pointer"
+                  className="w-full py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
                 >
+                  <Send className="w-3.5 h-3.5" />
                   Enviar Alerta al Centro de Comando
                 </button>
               </form>
